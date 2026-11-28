@@ -10,17 +10,22 @@ import android.view.animation.LinearInterpolator;
 import java.util.Random;
 final class ParticleEffect extends Drawable {
  private static final int GRID=44,MAX=GRID*GRID;
- private static final WeakHashMap<View,Recent> recent=new WeakHashMap<>();
+ private static final WeakHashMap<View,java.util.ArrayList<Recent>> recent=new WeakHashMap<>();
  private static final class Recent {final RectF box;final long at;Recent(RectF b){box=new RectF(b);at=SystemClock.uptimeMillis();}}
- static boolean alreadyPlayed(View root,RectF box){Recent r=recent.get(root);return r!=null&&SystemClock.uptimeMillis()-r.at<2200&&Math.abs(r.box.centerX()-box.centerX())<box.width()*.6f&&Math.abs(r.box.centerY()-box.centerY())<box.height()*.6f;}
+ static boolean matches(RectF a,RectF b){return Math.abs(a.centerX()-b.centerX())<b.width()*.6f&&Math.abs(a.centerY()-b.centerY())<b.height()*.6f;}
+ static boolean alreadyPlayed(View root,RectF box){java.util.ArrayList<Recent> list=recent.get(root);if(list==null)return false;long now=SystemClock.uptimeMillis();list.removeIf(r->now-r.at>=2200);for(Recent r:list)if(matches(r.box,box))return true;return false;}
  private final float[] x=new float[MAX],y=new float[MAX],vx=new float[MAX],vy=new float[MAX],radius=new float[MAX],delay=new float[MAX],phase=new float[MAX],life=new float[MAX];
  private final int[] colors=new int[MAX];
  private final boolean[] spark=new boolean[MAX];
  private final int[] highlights=new int[MAX];
  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
- private static final WeakHashMap<View,Active> active=new WeakHashMap<>();
+ private static final WeakHashMap<View,java.util.ArrayList<Active>> active=new WeakHashMap<>();
  private static final class Active {final RectF box;final Runnable stop;Active(RectF b,Runnable s){box=new RectF(b);stop=s;}}
- static void cancel(View root,RectF box){Active a=active.get(root);if(a!=null&&Math.abs(a.box.centerX()-box.centerX())<box.width()*.6f&&Math.abs(a.box.centerY()-box.centerY())<box.height()*.6f){a.stop.run();recent.remove(root);}}
+ static void cancel(View root,RectF box){
+  java.util.ArrayList<Active> list=active.get(root);
+  if(list!=null)for(Active a:new java.util.ArrayList<>(list))if(matches(a.box,box))a.stop.run();
+  java.util.ArrayList<Recent> r=recent.get(root);if(r!=null)r.removeIf(v->matches(v.box,box));
+ }
  private final RectF box;
  private final Bitmap image;
  private final float size,cx,cy;
@@ -73,14 +78,13 @@ final class ParticleEffect extends Drawable {
    }
    public void onViewAttachedToWindow(View v){}
    public void onViewDetachedFromWindow(View v){finish();}
-   void finish(){if(done)return;done=true;Choreographer.getInstance().removeFrameCallback(this);root.getOverlay().remove(fx);root.removeOnAttachStateChangeListener(this);if(active.get(root)==registration)active.remove(root);}
+   void finish(){if(done)return;done=true;Choreographer.getInstance().removeFrameCallback(this);root.getOverlay().remove(fx);root.removeOnAttachStateChangeListener(this);java.util.ArrayList<Active> list=active.get(root);if(list!=null){list.remove(registration);if(list.isEmpty())active.remove(root);}}
    Active registration;
   }
   Playback playback=new Playback();
-  Active previous=active.get(root);if(previous!=null)previous.stop.run();
-  playback.registration=new Active(box,playback::finish);active.put(root,playback.registration);
-  try{root.getOverlay().add(fx);root.addOnAttachStateChangeListener(playback);recent.put(root,new Recent(box));Choreographer.getInstance().postFrameCallback(playback);return true;}
-  catch(RuntimeException e){recent.remove(root);playback.finish();throw e;}
+  playback.registration=new Active(box,playback::finish);active.computeIfAbsent(root,k->new java.util.ArrayList<>()).add(playback.registration);
+  try{root.getOverlay().add(fx);root.addOnAttachStateChangeListener(playback);recent.computeIfAbsent(root,k->new java.util.ArrayList<>()).add(new Recent(box));Choreographer.getInstance().postFrameCallback(playback);return true;}
+  catch(RuntimeException e){cancel(root,box);playback.finish();throw e;}
  }
  @Override public void draw(Canvas c){
   float breakup=ParticleMath.breakup(time),collapse=ParticleMath.collapse(time);

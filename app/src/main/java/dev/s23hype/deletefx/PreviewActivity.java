@@ -59,7 +59,7 @@ public final class PreviewActivity extends Activity {
   View.OnClickListener click=v->preview();play.setOnClickListener(click);icon.setOnClickListener(click);
   LinearLayout guide=column();guide.setPadding(dp(17),dp(15),dp(17),dp(15));guide.setBackground(shape(surface,22,line));add(page,guide,10);
   guide.addView(text("Launcher setup",15,ink,true));add(guide,text("Enable in LSPosed  •  One UI Home only  •  Restart",13,muted,false),6);
-  TextView footer=text("Made by S23_Hype  ·  v0.9.3",12,muted,false);footer.setGravity(Gravity.CENTER);add(page,footer,24);
+  TextView footer=text("Made by S23_Hype  ·  v0.9.4",12,muted,false);footer.setGravity(Gravity.CENTER);add(page,footer,24);
   setContentView(scroll);scroll.requestApplyInsets();
  }
  private void preview(){

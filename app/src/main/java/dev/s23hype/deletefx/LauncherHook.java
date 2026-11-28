@@ -11,9 +11,11 @@ public final class LauncherHook implements IXposedHookLoadPackage {
  private static final String PKG="com.sec.android.app.launcher",ICON="com.honeyspace.ui.common.iconview.IconContainer";
  private static boolean installed,warned;
  private static UninstallBridge uninstall;
+ private static BatchRemoval batch;
  public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpp){
   if(!PKG.equals(lpp.packageName)||!PKG.equals(lpp.processName)||installed)return;
-  XposedBridge.log("AppDeleteFX 0.9.1: launcher loaded "+lpp.processName);
+  XposedBridge.log("AppDeleteFX 0.9.4: launcher loaded "+lpp.processName);
+  try{batch=BatchRemoval.install(lpp.classLoader);}catch(Throwable t){XposedBridge.log("AppDeleteFX batch unavailable: "+t);}
   try{uninstall=UninstallBridge.install(lpp.classLoader);}catch(Throwable t){XposedBridge.log("AppDeleteFX uninstall hook unavailable: "+t);}
   try{
    Class<?> cls=Class.forName(ICON,false,lpp.classLoader),callback=Class.forName("kotlin.jvm.functions.Function0",false,lpp.classLoader);
@@ -25,15 +27,16 @@ public final class LauncherHook implements IXposedHookLoadPackage {
      if(p.hasThrowable()||!(p.getResult() instanceof AnimatorSet)||Looper.myLooper()!=Looper.getMainLooper())return;
      try{
       View container=(View)p.thisObject;
-      if(uninstall!=null&&uninstall.owns(container))return;
+      if((uninstall!=null&&uninstall.owns(container))||(batch!=null&&batch.owns(container)))return;
       AnimatorSet original=(AnimatorSet)p.getResult();
       original.addListener(new AnimatorListenerAdapter(){
        private boolean played; private View hidden;private float oldAlpha;
        public void onAnimationStart(Animator a){
         if(played)return;played=true;
-        if(uninstall!=null&&uninstall.owns(container))return;
+        if((uninstall!=null&&uninstall.owns(container))||(batch!=null&&batch.owns(container)))return;
         try{
          View child=render(container,getIcon,getPosition,getChild);
+         if(child!=null&&batch!=null)batch.nativePlayed(container);
          if(child!=null&&child!=container){oldAlpha=child.getAlpha();hidden=child;child.setAlpha(0f);}
         }catch(Throwable t){warn(t);}
        }
@@ -44,7 +47,7 @@ public final class LauncherHook implements IXposedHookLoadPackage {
      }catch(Throwable t){warn(t);}
     }
    });
-   installed=true;XposedBridge.log("AppDeleteFX 0.9.1: installed IconContainer removal hook");
+   installed=true;XposedBridge.log("AppDeleteFX 0.9.4: installed IconContainer removal hook");
   }catch(Throwable t){warn(t);}
  }
  private static View render(View container,Method getIcon,Method getPosition,Method getChild)throws Exception{

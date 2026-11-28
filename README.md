@@ -41,3 +41,6 @@ UI-only redesign: adaptive light/dark palette, rounded cards, three sample icon 
 
 ## 0.9.3 alpha
 Simplified app to one preview and launcher setup. Removed color selectors and uninstall preference UI. Preserve Samsung's standard uninstall confirmation as shown in the user's recording, including for upgrades where the former one-tap preference was enabled; optional direct uninstall hook is no longer registered. ParticleEffect, ParticleMath, LauncherHook and RemovalGate are unchanged. Light/dark support remains automatic. Device verification required.
+
+## 0.9.4 alpha
+Batch uninstall support targets MultiSelectPanel.onUninstallButtonClick, getSelectedItems, getItemView and ComponentKey methods verified in supplied launcher DEX. Captures selected icons before dialogs, observes current-user package removal, renders confirmed icons as soon as launcher is visible and focused; preserves stock confirmation and package operations. Renderer permits concurrent effects on distinct icons rather than cancelling earlier bursts. Native fallback deduplicated by selected item ID. Does not guarantee Android uninstall timing or change Samsung's native multi-app sequencing. Visual parameters and simplified UI unchanged. Device verification required.
