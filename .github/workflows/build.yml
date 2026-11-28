@@ -26,14 +26,14 @@ jobs:
       - run: gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: AppDeleteFX-0.9.6-rc1
+          name: AppDeleteFX-0.9.7-rc1
           path: app/build/outputs/apk/debug/app-debug.apk
       - name: Publish release candidate
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release-0.9.6-rc1]')
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release-0.9.7-rc1]')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk AppDeleteFX-0.9.6-rc1.apk
-          if ! gh release view v0.9.6-rc1 >/dev/null 2>&1; then
-            gh release create v0.9.6-rc1 AppDeleteFX-0.9.6-rc1.apk --target "$GITHUB_SHA" --title "App Delete FX 0.9.6 RC1" --prerelease --notes "Release candidate for One UI Home. Icon-colored bubble animations, duplicate-trigger protection, multi-select support and live custom uninstall question. Build and JVM tests passed; device compatibility and dialog layout are not fully verified. Debug-signed APK: upgrades from earlier builds may require uninstalling the old module if signatures differ. Activate only One UI Home in LSPosed and restart. Samsung uninstall confirmation is preserved."
+          cp app/build/outputs/apk/debug/app-debug.apk AppDeleteFX-0.9.7-rc1.apk
+          if ! gh release view v0.9.7-rc1 >/dev/null 2>&1; then
+            gh release create v0.9.7-rc1 AppDeleteFX-0.9.7-rc1.apk --target "$GITHUB_SHA" --title "App Delete FX 0.9.7 RC1" --prerelease --notes "Release candidate for One UI Home. Icon-colored bubble animations, duplicate-trigger protection, multi-select support and live custom uninstall question. Build and JVM tests passed; device compatibility and dialog layout are not fully verified. Debug-signed APK: upgrades from earlier builds may require uninstalling the old module if signatures differ. Activate only One UI Home in LSPosed and restart. Samsung uninstall confirmation is preserved."
           fi

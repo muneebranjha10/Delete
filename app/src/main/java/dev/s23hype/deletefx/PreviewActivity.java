@@ -33,6 +33,12 @@ public final class PreviewActivity extends Activity {
  private void add(LinearLayout parent,View v,int top){parent.addView(v,params(-2,top));}
  @Override public void onCreate(Bundle state){
   super.onCreate(state);
+  try{buildScreen();}catch(RuntimeException|LinkageError e){
+   android.util.Log.e("AppDeleteFX","Settings screen startup failed",e);
+   buildFallback();
+  }
+ }
+ private void buildScreen(){
   dark=(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
   bg=dark?0xff0e1016:0xfff4f4fa;surface=dark?0xff191c26:0xffffffff;ink=dark?0xfff5f4fa:0xff191824;muted=dark?0xffa9a9bd:0xff656476;line=dark?0xff2c3040:0xffe7e6ee;accent=dark?0xffb9a0ff:0xff7351ce;accentInk=dark?0xff21143e:0xffffffff;
   Window window=getWindow();window.setStatusBarColor(Color.TRANSPARENT);window.setNavigationBarColor(Color.TRANSPARENT);
@@ -64,18 +70,52 @@ public final class PreviewActivity extends Activity {
   TextView save=text("Apply",14,accentInk,true);save.setGravity(Gravity.CENTER);save.setBackground(ripple(accent,14,0));custom.addView(save,params(44,7));
   TextView titlePreview=text("Uninstall this app?",18,ink,true);titlePreview.setPadding(dp(12),dp(13),dp(12),dp(13));titlePreview.setBackground(shape(bg,14,line));add(custom,titlePreview,8);
   message.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){} public void onTextChanged(CharSequence s,int start,int before,int count){String value=DialogMessage.clean(s.toString());titlePreview.setText(value.isEmpty()?"Uninstall this app?":value);}public void afterTextChanged(android.text.Editable e){}});
-  try{
-   android.content.SharedPreferences prefs=getSharedPreferences("deletefx",MODE_WORLD_READABLE);
-   message.setText(DialogMessage.clean(prefs.getString("dialog_title","")));
-   save.setOnClickListener(v->{String cleaned=DialogMessage.clean(message.getText().toString());message.setText(cleaned);
-    if(prefs.edit().putString("dialog_title",cleaned).commit()){Toast.makeText(this,cleaned.isEmpty()?"Default dialog restored":"Title applied",Toast.LENGTH_SHORT).show();
-     android.view.inputmethod.InputMethodManager imm=getSystemService(android.view.inputmethod.InputMethodManager.class);if(imm!=null)imm.hideSoftInputFromWindow(message.getWindowToken(),0);message.clearFocus();}
-    else Toast.makeText(this,"Could not save title",Toast.LENGTH_SHORT).show();});
-  }catch(SecurityException e){message.setEnabled(false);save.setEnabled(false);save.setAlpha(.5f);add(custom,text("Activate the module in LSPosed and restart to enable this option.",12,muted,false),8);}
+  connectEditor(message,save,custom);
   LinearLayout guide=column();guide.setPadding(dp(17),dp(15),dp(17),dp(15));guide.setBackground(shape(surface,22,line));add(page,guide,10);
   guide.addView(text("Launcher setup",15,ink,true));add(guide,text("Enable in LSPosed  •  One UI Home only  •  Restart",13,muted,false),6);
-  TextView footer=text("Made by S23_Hype  ·  v0.9.6 RC",12,muted,false);footer.setGravity(Gravity.CENTER);add(page,footer,24);
+  TextView footer=text("Made by S23_Hype  ·  v0.9.7 RC",12,muted,false);footer.setGravity(Gravity.CENTER);add(page,footer,24);
   setContentView(scroll);scroll.requestApplyInsets();
+ }
+ // Keep optional LSPosed preference access out of the initial layout creation.
+ private void connectEditor(EditText message,TextView save,LinearLayout container){
+  save.setEnabled(false);
+  container.post(()->{
+   if(isFinishing()||isDestroyed())return;
+   try{
+    android.content.SharedPreferences prefs=getSharedPreferences("deletefx",MODE_WORLD_READABLE);
+    try{message.setText(DialogMessage.clean(prefs.getString("dialog_title","")));}
+    catch(ClassCastException e){android.util.Log.w("AppDeleteFX","Invalid saved title type",e);message.setText("");}
+    save.setOnClickListener(v->{
+     try{
+      String cleaned=DialogMessage.clean(message.getText().toString());
+      message.setText(cleaned);
+      if(prefs.edit().putString("dialog_title",cleaned).commit()){
+       Toast.makeText(this,cleaned.isEmpty()?"Default dialog restored":"Title applied",Toast.LENGTH_SHORT).show();
+       android.view.inputmethod.InputMethodManager imm=getSystemService(android.view.inputmethod.InputMethodManager.class);
+       if(imm!=null)imm.hideSoftInputFromWindow(message.getWindowToken(),0);
+       message.clearFocus();
+      }else Toast.makeText(this,"Could not save title",Toast.LENGTH_SHORT).show();
+     }catch(RuntimeException|LinkageError e){android.util.Log.e("AppDeleteFX","Title save failed",e);Toast.makeText(this,"Could not save title. Check LSPosed activation.",Toast.LENGTH_LONG).show();}
+    });
+    save.setEnabled(true);save.setAlpha(1f);
+   }catch(RuntimeException|LinkageError e){
+    android.util.Log.e("AppDeleteFX","Shared preferences unavailable",e);
+    save.setEnabled(false);save.setAlpha(.5f);message.setEnabled(false);
+    add(container,text("Custom title unavailable. Check LSPosed activation and restart once.",12,muted,false),8);
+   }
+  });
+ }
+ private void buildFallback(){
+  // Standard native widgets, no custom preview drawing or edge-to-edge setup.
+  ScrollView scroll=new ScrollView(this);
+  LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(24),dp(48),dp(24),dp(32));
+  scroll.addView(root);
+  TextView heading=new TextView(this);heading.setText("App Delete FX");heading.setTextSize(26);root.addView(heading);
+  TextView info=new TextView(this);info.setText("Custom uninstall title");info.setTextSize(16);root.addView(info,params(-2,24));
+  EditText message=new EditText(this);message.setHint("Uninstall this app?");message.setSingleLine(true);message.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(120)});root.addView(message,params(-2,8));
+  Button save=new Button(this);save.setText("Apply");root.addView(save,params(-2,8));
+  TextView guide=new TextView(this);guide.setText("Enable in LSPosed • One UI Home only • Restart once");root.addView(guide,params(-2,20));
+  setContentView(scroll);connectEditor(message,save,root);
  }
  private void preview(){
   if(running||!ValueAnimator.areAnimatorsEnabled())return;

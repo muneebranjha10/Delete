@@ -50,3 +50,6 @@ Optional custom confirmation message, limited to 60 Unicode code points. Preserv
 
 ## 0.9.6 RC1
 Replace the stock uninstall question, not the app name or buttons. Confirmed in supplied launcher DEX that setBodyText(View) writes disable_confirm_dialog_uninstall_message while setUpTitleView(View) writes the app identity. Fresh XSharedPreferences reload per dialog, so saved edits apply on the next launcher-owned uninstall dialog without restart, once module code is loaded. Separate preference key avoids unexpectedly promoting an older optional subtitle into a title. Empty input restores native localized question. Separate package installer windows are not modified. Actual live preference visibility and dialog behavior need device testing. Animation engine unchanged.
+
+## 0.9.7 RC1
+Startup crash mitigation: isolate optional shared preferences initialization until the layout is attached; catch runtime and linkage errors, handle malformed preference types and failed saves. Provide a native-widget fallback if the custom layout fails. Log actual exceptions to AppDeleteFX. Renderer, launcher hooks, title replacement and package removal behavior unchanged. Exact crash cause unknown without device logcat; device validation still required.
