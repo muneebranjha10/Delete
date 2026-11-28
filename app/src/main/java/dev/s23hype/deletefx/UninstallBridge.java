@@ -42,6 +42,7 @@ final class UninstallBridge {
 
  private final ThreadLocal<Boolean> explicitClick=new ThreadLocal<>();
  private boolean directBusy;
+ private long clickedAt;
  private ComponentName selected;
  private UserHandle selectedUser;
  private final ThreadLocal<View> popup=new ThreadLocal<>();
@@ -56,7 +57,7 @@ final class UninstallBridge {
   });log("early icon capture installed");}catch(Throwable t){log("early icon capture unavailable: "+t);}
   Class<?> option=Class.forName(QUICK+"Uninstall",false,cl);
   XposedHelpers.findAndHookMethod(option,"onClick",View.class,new XC_MethodHook(){
-   protected void beforeHookedMethod(MethodHookParam p){b.explicitClick.set(true);b.selected=null;b.selectedUser=null;log("Uninstall.onClick");try{b.capture(p.thisObject);}catch(Throwable t){log("capture unavailable: "+t);}}
+   protected void beforeHookedMethod(MethodHookParam p){b.explicitClick.set(true);b.clickedAt=SystemClock.uptimeMillis();b.selected=null;b.selectedUser=null;log("Uninstall.onClick");try{b.capture(p.thisObject);}catch(Throwable t){log("capture unavailable: "+t);}}
    protected void afterHookedMethod(MethodHookParam p){b.explicitClick.remove();b.selected=null;b.selectedUser=null;}
   });
   // Only replace Samsung's final intent launch after its existing eligibility checks.
@@ -107,8 +108,10 @@ final class UninstallBridge {
   clear(pending);
   Object info=XposedHelpers.callMethod(option,"getItemInfo");
   Object utils=XposedHelpers.getStaticObjectField(utilsClass,"INSTANCE");
-  Object component=XposedHelpers.callStaticMethod(utilsClass,"getComponentName$default",utils,info,false,2,null);
-  Object user=XposedHelpers.callStaticMethod(utilsClass,"getUserHandle$default",utils,info,false,2,null);
+  Object component,user;
+  try{component=XposedHelpers.callStaticMethod(utilsClass,"getComponentName$default",utils,info,false,2,null);
+   user=XposedHelpers.callStaticMethod(utilsClass,"getUserHandle$default",utils,info,false,2,null);}
+  catch(Throwable ex){component=XposedHelpers.callMethod(utils,"getComponentName",info,false);user=XposedHelpers.callMethod(utils,"getUserHandle",info,false);}
   if(!(component instanceof ComponentName)||!(user instanceof UserHandle))return;
   if(!android.os.Process.myUserHandle().equals(user))return;
   selected=(ComponentName)component;selectedUser=(UserHandle)user;
@@ -178,7 +181,7 @@ final class UninstallBridge {
     if(!action.equals(i.getAction()))return;
     int status=i.getIntExtra(PackageInstaller.EXTRA_STATUS,PackageInstaller.STATUS_FAILURE);
     if(status==PackageInstaller.STATUS_PENDING_USER_ACTION){
-     if(q!=null){q.osConfirmation=true;restoreVisual(q);}
+     if(q!=null){q.osConfirmation=true;cancelVisual(q);q.played=false;}
 
      // Respect the OS if it requires confirmation. Never auto-approve.
      Intent confirm=i.getParcelableExtra(Intent.EXTRA_INTENT);
@@ -190,7 +193,7 @@ final class UninstallBridge {
     if(status==PackageInstaller.STATUS_SUCCESS){
      if(q!=null&&pending==q&&!q.confirmed){q.confirmed=true;q.removedAt=SystemClock.uptimeMillis();tryPlay(q);}
      log("direct uninstall succeeded: "+target);
-    }else{clear(q);Toast.makeText(app,"Uninstall was not completed",Toast.LENGTH_SHORT).show();log("uninstall status "+status);}
+    }else{if(q!=null)cancelVisual(q);clear(q);Toast.makeText(app,"Uninstall was not completed",Toast.LENGTH_SHORT).show();log("uninstall status "+status);}
    }
   };
   try{
@@ -198,8 +201,8 @@ final class UninstallBridge {
    else app.registerReceiver(holder[0],new IntentFilter(action));
    directBusy=true;main.postDelayed(finish,120000);
    pm.getPackageInstaller().uninstall(target,pi.getIntentSender());
-   if(q!=null){q.submittedAt=SystemClock.uptimeMillis();main.post(()->startImmediate(q));}
-   log("one-tap request submitted: "+target);return true;
+   if(q!=null){q.submittedAt=SystemClock.uptimeMillis();q.clickAt=clickedAt;main.post(()->startImmediate(q));}
+   log("one-tap request submitted in "+(SystemClock.uptimeMillis()-clickedAt)+" ms: "+target);return true;
   }catch(RuntimeException e){main.removeCallbacks(finish);finish.run();log("direct request rejected: "+e);return false;}
  }
  private View find(View v,int id,int depth,int[] budget){
@@ -215,7 +218,7 @@ final class UninstallBridge {
  private final class Pending{
   final WeakReference<View> root,anchor;final RectF box;final Bitmap bitmap;
   final String pkg;final ComponentName component;final UserHandle user;final LauncherApps la;
-  final int width,height;boolean registered,confirmed,played,osConfirmation;long removedAt,submittedAt;Context receiverContext;
+  final int width,height;boolean registered,confirmed,played,osConfirmation;long removedAt,submittedAt,clickAt;Context receiverContext;
   WeakReference<View> hidden;float originalAlpha;int hiddenId=-1;
   final BroadcastReceiver removalReceiver=new BroadcastReceiver(){public void onReceive(Context c,Intent i){if(!Intent.ACTION_PACKAGE_REMOVED.equals(i.getAction())||i.getBooleanExtra(Intent.EXTRA_REPLACING,false)||i.getData()==null||!pkg.equals(i.getData().getSchemeSpecificPart())||pending!=Pending.this||confirmed)return;try{c.getPackageManager().getApplicationInfo(pkg,0);return;}catch(PackageManager.NameNotFoundException expected){} confirmed=true;removedAt=SystemClock.uptimeMillis();log("confirmed package removal broadcast: "+pkg);tryPlay(Pending.this);}};
   final Runnable expire=()->clear(this);
@@ -239,7 +242,7 @@ final class UninstallBridge {
    View r=q.root.get();
    if(r==null||!r.isAttachedToWindow()||r.getWidth()!=q.width||r.getHeight()!=q.height)return;
    if(!r.hasWindowFocus()||!r.isShown()){
-    if(SystemClock.uptimeMillis()-q.submittedAt<200)main.postDelayed(()->startImmediate(q),16);
+    if(SystemClock.uptimeMillis()-q.submittedAt<450)main.postDelayed(()->startImmediate(q),16);else log("launcher focus delayed; waiting for confirmed removal");
     return;
    }
    playNow(q,r,false);
@@ -259,7 +262,7 @@ final class UninstallBridge {
    }catch(Throwable ignored){}
   }
   if(ParticleEffect.alreadyPlayed(r,q.box)||ParticleEffect.play(r,q.bitmap,q.box,confirmed)){
-   q.played=true;lastAnimated=new WeakReference<>(a);lastAnimatedAt=SystemClock.uptimeMillis();log(confirmed?"confirmed uninstall particles played":"immediate uninstall transition started");
+   q.played=true;lastAnimated=new WeakReference<>(a);lastAnimatedAt=SystemClock.uptimeMillis();log((confirmed?"confirmed uninstall particles played":"immediate uninstall transition started")+(q.clickAt>0?" after "+(SystemClock.uptimeMillis()-q.clickAt)+" ms":""));
    main.postDelayed(()->finishVisual(q,0),ParticleMath.DURATION_MS+40);
   }else restoreVisual(q);
  }
@@ -275,6 +278,11 @@ final class UninstallBridge {
   if(tries<25&&(q.confirmed||pending==q)&&a.isShown()){
    main.postDelayed(()->finishVisual(q,tries+1),100);return;
   }
+  restoreVisual(q);
+ }
+ private void cancelVisual(Pending q){
+  View r=q.root.get();if(r!=null)ParticleEffect.cancel(r,q.box);
+  if(lastAnimated.get()==q.anchor.get()){lastAnimated.clear();lastAnimatedAt=0;}
   restoreVisual(q);
  }
  private void restoreVisual(Pending q){
@@ -294,11 +302,11 @@ final class UninstallBridge {
  }
  private void clear(Pending q){
   if(q==null)return;if(pending==q)pending=null;
-  if(!q.confirmed)restoreVisual(q);
+  if(!q.confirmed)cancelVisual(q);
   main.removeCallbacks(q.expire);
   if(q.registered){q.registered=false;try{q.la.unregisterCallback(q.callback);}catch(Throwable ignored){}}
   if(q.receiverContext!=null){try{q.receiverContext.unregisterReceiver(q.removalReceiver);}catch(RuntimeException ignored){}q.receiverContext=null;}
   if(!q.bitmap.isRecycled())q.bitmap.recycle();
  }
- private static void log(String msg){XposedBridge.log("AppDeleteFX 0.8: "+msg);}
+ private static void log(String msg){XposedBridge.log("AppDeleteFX 0.9: "+msg);}
 }

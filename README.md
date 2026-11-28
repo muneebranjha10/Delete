@@ -29,3 +29,6 @@ User recording shows a particle burst and original icon reappearance around 12â€
 
 ## 0.8 alpha
 Icon-colored bubble-pop: round particles sampled from the actual icon bitmap, no separate pure-white sparkle pass; small hue-preserving highlights, slight icon expansion and edge-first breakup, then outward drift. Keep 850 ms real-time playback based on user feedback, which is slower than the reference clip. Confirmed-removal path emits particles without redrawing an already-deleted icon. No changes to uninstall permission or confirmation flow. Added math tests for color order and scale. Device verification required.
+
+## 0.9 alpha
+1200 ms real-time bubble pop, 44Ã—44 icon samples (up to 1936, with probabilistic selection and transparency masking), larger colored round bubbles, rims and hue-preserving specular glints, extended fade. Particle onset earlier in transition. One-tap path still submits Android's request immediately, retries launcher focus for up to 450 ms, and logs click-to-request and click-to-visual timing. This is a responsiveness target, not a guarantee of OS package removal in 500 ms. Added cancellation of active visual on uninstall failure or required OS confirmation; no change to permission checks. Runtime and frame rate are not verified.

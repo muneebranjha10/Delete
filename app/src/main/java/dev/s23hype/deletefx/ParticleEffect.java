@@ -9,7 +9,7 @@ import java.util.WeakHashMap;
 import android.view.animation.LinearInterpolator;
 import java.util.Random;
 final class ParticleEffect extends Drawable {
- private static final int GRID=36,MAX=GRID*GRID;
+ private static final int GRID=44,MAX=GRID*GRID;
  private static final WeakHashMap<View,Recent> recent=new WeakHashMap<>();
  private static final class Recent {final RectF box;final long at;Recent(RectF b){box=new RectF(b);at=SystemClock.uptimeMillis();}}
  static boolean alreadyPlayed(View root,RectF box){Recent r=recent.get(root);return r!=null&&SystemClock.uptimeMillis()-r.at<2200&&Math.abs(r.box.centerX()-box.centerX())<box.width()*.6f&&Math.abs(r.box.centerY()-box.centerY())<box.height()*.6f;}
@@ -18,6 +18,9 @@ final class ParticleEffect extends Drawable {
  private final boolean[] spark=new boolean[MAX];
  private final int[] highlights=new int[MAX];
  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+ private static final WeakHashMap<View,Active> active=new WeakHashMap<>();
+ private static final class Active {final RectF box;final Runnable stop;Active(RectF b,Runnable s){box=new RectF(b);stop=s;}}
+ static void cancel(View root,RectF box){Active a=active.get(root);if(a!=null&&Math.abs(a.box.centerX()-box.centerX())<box.width()*.6f&&Math.abs(a.box.centerY()-box.centerY())<box.height()*.6f){a.stop.run();recent.remove(root);}}
  private final RectF box;
  private final Bitmap image;
  private final float size,cx,cy;
@@ -31,17 +34,17 @@ final class ParticleEffect extends Drawable {
   int[] pixels=new int[GRID*GRID];image.getPixels(pixels,0,GRID,0,0,GRID,GRID);
   for(int gy=0;gy<GRID;gy++)for(int gx=0;gx<GRID;gx++){
    int color=pixels[gy*GRID+gx];if(Color.alpha(color)<55)continue;
-   if(rand.nextFloat()>.62f)continue;
+   if(rand.nextFloat()>.88f)continue;
    int i=count++;
    float px=(gx+.15f+rand.nextFloat()*.7f)/GRID,py=(gy+.15f+rand.nextFloat()*.7f)/GRID;
    x[i]=(px-.5f)*box.width();y[i]=(py-.5f)*box.height();
    float a=(float)Math.atan2(y[i],x[i])+(rand.nextFloat()-.5f)*1.85f;
-   float speed=size*(.18f+1.58f*(float)Math.pow(rand.nextFloat(),1.35));
+   float speed=size*(.16f+1.30f*(float)Math.pow(rand.nextFloat(),1.3));
    vx[i]=(float)Math.cos(a)*speed;vy[i]=(float)Math.sin(a)*speed;
-   radius[i]=Math.max(.42f,size*(.0045f+.010f*(float)Math.pow(rand.nextFloat(),2)));
+   radius[i]=Math.max(.50f,size*(.0055f+.014f*(float)Math.pow(rand.nextFloat(),2.1)));
    float edge=Math.min(1f,(float)Math.hypot(x[i],y[i])/(size*.71f));
-   delay[i]=.065f+(1-edge)*.035f+rand.nextFloat()*.03f;phase[i]=rand.nextFloat()*6.283f;
-   life[i]=.85f+.15f*rand.nextFloat();colors[i]=color;highlights[i]=ParticleMath.highlight(color);spark[i]=rand.nextFloat()<.30f;
+   delay[i]=.025f+(1-edge)*.035f+rand.nextFloat()*.04f;phase[i]=rand.nextFloat()*6.283f;
+   life[i]=.80f+.20f*rand.nextFloat();colors[i]=color;highlights[i]=ParticleMath.highlight(color);spark[i]=rand.nextFloat()<.42f;
   }
  }
  static Bitmap sample(Drawable icon){
@@ -70,9 +73,12 @@ final class ParticleEffect extends Drawable {
    }
    public void onViewAttachedToWindow(View v){}
    public void onViewDetachedFromWindow(View v){finish();}
-   void finish(){if(done)return;done=true;Choreographer.getInstance().removeFrameCallback(this);root.getOverlay().remove(fx);root.removeOnAttachStateChangeListener(this);}
+   void finish(){if(done)return;done=true;Choreographer.getInstance().removeFrameCallback(this);root.getOverlay().remove(fx);root.removeOnAttachStateChangeListener(this);if(active.get(root)==registration)active.remove(root);}
+   Active registration;
   }
   Playback playback=new Playback();
+  Active previous=active.get(root);if(previous!=null)previous.stop.run();
+  playback.registration=new Active(box,playback::finish);active.put(root,playback.registration);
   try{root.getOverlay().add(fx);root.addOnAttachStateChangeListener(playback);recent.put(root,new Recent(box));Choreographer.getInstance().postFrameCallback(playback);return true;}
   catch(RuntimeException e){recent.remove(root);playback.finish();throw e;}
  }
@@ -94,10 +100,15 @@ final class ParticleEffect extends Drawable {
    // Small round highlights mimic a popping bubble without a white flash.
    paint.setColor(colors[i]);paint.setAlpha(alpha);
    c.drawCircle(xx,yy,r,paint);
-   if(spark[i]&&r>.65f){
-    float twinkle=.55f+.45f*(float)Math.abs(Math.sin(phase[i]+p*16));
-    paint.setColor(highlights[i]);paint.setAlpha(Math.round(alpha*twinkle*.8f));
-    c.drawCircle(xx-r*.24f,yy-r*.28f,Math.max(.28f,r*.45f),paint);
+   // Larger motes receive a translucent colored rim and an off-center specular bead.
+   // Tiny motes stay solid, so the burst remains legible on both light and dark wallpapers.
+   if(spark[i]&&r>1.05f){
+    paint.setColor(highlights[i]);paint.setAlpha(Math.round(alpha*.70f));
+    paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(Math.max(.40f,r*.20f));
+    c.drawCircle(xx,yy,r*.84f,paint);paint.setStyle(Paint.Style.FILL);
+    float twinkle=.65f+.35f*(float)Math.abs(Math.sin(phase[i]+p*12));
+    paint.setAlpha(Math.round(alpha*twinkle*.85f));
+    c.drawCircle(xx-r*.28f,yy-r*.32f,Math.max(.32f,r*.28f),paint);
    }
   }
  }
