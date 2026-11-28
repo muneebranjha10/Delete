@@ -1,0 +1,45 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="360dp" android:height="640dp" android:viewportWidth="360" android:viewportHeight="640">
+ <path android:fillColor="#190F28" android:pathData="M0,0H360V640H0Z"/>
+ <path android:fillColor="#36203F" android:pathData="M0,0H360V340Q260,460 0,380Z"/>
+ <path android:fillColor="#502A50" android:pathData="M0,0H360V106Q220,55 0,220Z"/>
+ <path android:fillColor="#713E69" android:pathData="M18,115Q170,-15 360,45V66Q180,10 18,130Z"/>
+ <path android:fillColor="#A45C87" android:fillAlpha=".35" android:pathData="M0,277Q156,73 360,85V102Q142,120 0,310Z"/>
+ <path android:fillColor="#F9B6D7" android:fillAlpha=".35" android:pathData="M25,57l3,-8 3,8 8,3 -8,3 -3,8 -3,-8 -8,-3Z M320,150l2,-6 2,6 6,2 -6,2 -2,6 -2,-6 -6,-2Z M74,246l2,-6 2,6 6,2 -6,2 -2,6 -2,-6 -6,-2Z"/>
+ <!-- Long, layered rose-black hair and tailored adult fashion silhouette. -->
+ <path android:fillColor="#120E20" android:strokeColor="#B16C98" android:strokeWidth="1.2" android:pathData="M190,20C239,-12 302,4 324,55C346,101 313,150 350,210C369,257 353,320 320,369C312,290 261,260 221,300C171,345 130,301 137,242C145,190 119,159 129,95C135,55 152,31 190,20Z"/>
+ <path android:fillColor="#4D2C4C" android:pathData="M189,27C145,51 144,99 153,151C164,210 120,244 156,298C147,246 194,226 185,176C171,112 166,63 206,28Z"/>
+ <path android:fillColor="#6F3C65" android:pathData="M263,20C315,52 293,118 302,169C309,217 350,253 333,299C366,232 322,195 320,144C321,85 326,38 263,20Z"/>
+ <path android:fillColor="#C47DA5" android:fillAlpha=".65" android:pathData="M287,33C320,80 295,115 311,160C295,98 319,67 287,33Z M161,76C148,148 178,177 158,217C178,186 161,135 161,76Z"/>
+ <!-- Jacket, shoulders, collar, neck. -->
+ <path android:fillColor="#221A32" android:strokeColor="#B77B9F" android:strokeWidth="1" android:pathData="M204,179L186,208Q151,217 130,252L100,356H360L347,250Q331,218 285,205L264,176Z"/>
+ <path android:fillColor="#F0B3B5" android:pathData="M222,156L217,204Q234,224 260,204L266,154Z"/>
+ <path android:fillColor="#BE7B91" android:pathData="M222,164L217,195Q243,198 264,173L266,154Z"/>
+ <path android:fillColor="#E7A4BC" android:pathData="M184,208L219,201L240,227L261,201L293,210L272,285L241,306L206,279Z"/>
+ <path android:fillColor="#35283F" android:pathData="M184,207L219,202L240,227L218,254L196,238L172,268L183,320L116,350L130,252Z M261,201L293,210L347,250L360,350L289,320L305,266L281,238L260,253L240,227Z"/>
+ <path android:fillColor="#79516F" android:pathData="M184,207L218,202L197,239L172,268L184,285L158,269Z M261,201L292,210L309,269L288,284L305,266L281,238Z"/>
+ <path android:strokeColor="#C78DAC" android:strokeWidth="1.2" android:fillColor="#00000000" android:pathData="M148,257L131,330 M330,251L344,331 M182,281L199,333 M296,283L282,331"/>
+ <path android:fillColor="#1E162C" android:pathData="M220,206Q240,216 261,206L258,214Q240,223 223,214Z"/>
+ <path android:fillColor="#F6CADB" android:pathData="M240,215l5,6 -5,7 -5,-7Z"/>
+ <!-- Face, ears and cel-shaded facial structure. -->
+ <path android:fillColor="#F7C6C4" android:strokeColor="#75475F" android:strokeWidth="1" android:pathData="M180,71Q198,34 239,38Q281,36 300,76L297,125Q292,158 271,177Q253,192 239,194Q221,190 201,172Q182,154 177,124Z"/>
+ <path android:fillColor="#E4A0AF" android:pathData="M184,112Q176,103 171,113Q166,129 184,140Z M293,111Q304,104 308,115Q311,130 296,140Z M290,121Q283,166 251,184Q245,188 239,194Q263,190 281,169Q296,149 297,125Z"/>
+ <path android:fillColor="#E5A2AD" android:pathData="M187,133Q202,128 217,139Q203,143 191,139Z M261,139Q277,128 290,133L286,139Q273,143 261,139Z"/>
+ <!-- Brows and mature almond-shaped eyes. -->
+ <path android:strokeColor="#63384F" android:strokeWidth="2.3" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M190,105Q205,97 222,104 M255,103Q271,97 285,103"/>
+ <path android:fillColor="#FFF0ED" android:strokeColor="#4A2A43" android:strokeWidth="1.6" android:pathData="M188,118Q203,108 223,120Q205,133 190,125Z M254,120Q272,108 290,118L287,125Q270,133 254,120Z"/>
+ <path android:fillColor="#A45C8C" android:pathData="M200,115Q210,112 216,118Q218,127 208,129Q198,127 200,115Z M262,116Q272,111 278,117Q280,127 270,129Q260,127 262,116Z"/>
+ <path android:fillColor="#492641" android:pathData="M205,116Q210,114 213,119L211,126L206,126Z M267,116Q273,114 275,119L273,126L268,126Z"/>
+ <path android:fillColor="#FFF6F3" android:pathData="M201,116a2.3,2.3 0,1 0,4.6 0a2.3,2.3 0,1 0,-4.6 0 M263,116a2.3,2.3 0,1 0,4.6 0a2.3,2.3 0,1 0,-4.6 0"/>
+ <path android:strokeColor="#28192C" android:strokeWidth="2.5" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M185,116Q202,108 223,120 M254,120Q272,108 292,116 M188,117L184,112 M288,117L293,112"/>
+ <path android:strokeColor="#BD7B86" android:strokeWidth="1.2" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M239,126L234,145Q238,148 242,145"/>
+ <path android:fillColor="#BB657F" android:pathData="M228,158Q235,154 239,156Q244,154 251,158Q242,165 239,165Q233,164 228,158Z"/>
+ <path android:strokeColor="#78405A" android:strokeWidth="1.2" android:fillColor="#00000000" android:pathData="M228,158Q240,160 251,158"/>
+ <!-- Fashion bangs, swept asymmetrical strands and earrings. -->
+ <path android:fillColor="#25182E" android:strokeColor="#8C527B" android:strokeWidth=".9" android:pathData="M169,111Q160,66 186,39Q209,12 251,18Q296,16 313,59Q324,91 303,136L294,99Q277,89 258,64Q236,91 189,107L181,136Z"/>
+ <path android:fillColor="#57334F" android:pathData="M175,93Q171,54 212,30Q236,17 258,24Q229,51 212,68Q194,85 175,93Z M258,26Q300,36 306,80Q276,65 258,26Z"/>
+ <path android:fillColor="#A0648F" android:fillAlpha=".73" android:pathData="M183,69Q208,36 241,29Q210,47 192,74Z M271,34Q292,48 299,68Q284,51 271,34Z"/>
+ <path android:fillColor="#EAC3D4" android:pathData="M176,139l3,11 -3,13 -3,-13Z M301,139l3,11 -3,13 -3,-13Z"/>
+ <path android:fillColor="#E39BBC" android:fillAlpha=".35" android:pathData="M8,390Q180,320 360,361V640H0V394Z"/>
+ <path android:fillColor="#160D24" android:fillAlpha=".65" android:pathData="M0,395Q170,365 360,396V640H0Z"/>
+ <path android:fillColor="#F9C2E0" android:fillAlpha=".25" android:pathData="M29,349l3,-8 3,8 8,3 -8,3 -3,8 -3,-8 -8,-3Z M326,344l2,-6 2,6 6,2 -6,2 -2,6 -2,-6 -6,-2Z"/>
+</vector>
