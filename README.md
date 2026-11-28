@@ -35,3 +35,6 @@ Icon-colored bubble-pop: round particles sampled from the actual icon bitmap, no
 
 ## 0.9.1 alpha
 Fix duplicate custom bursts: captured uninstall transactions exclusively own custom effects, including when Samsung swaps the icon view. Suppress generic custom-removal hook during capture and briefly after completion, with a longer bounded item-ID guard. A started effect stays latched even if OS confirmation appears; cancellation still restores the icon and does not bypass Android confirmation. Separate uninstalls get their own latch. Generic removal effects may be suppressed for 2.5 seconds after an uninstall, without changing stock removal. Renderer, bubble density, timing, colors and permission checks unchanged. Added pure Java regression tests. Device testing required.
+
+## 0.9.2 alpha
+UI-only redesign: adaptive light/dark palette, rounded cards, three sample icon colors, live preview using the existing renderer, compact settings and setup instructions. Existing one-tap preferences and confirmation retained. No changes to ParticleEffect, ParticleMath, UninstallBridge, LauncherHook or RemovalGate. Runtime layout and device rendering not yet verified.
