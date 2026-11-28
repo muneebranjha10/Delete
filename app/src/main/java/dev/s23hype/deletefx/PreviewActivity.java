@@ -58,21 +58,23 @@ public final class PreviewActivity extends Activity {
   play=text("Preview animation",15,accentInk,true);play.setGravity(Gravity.CENTER);play.setBackground(ripple(accent,17,0));card.addView(play,params(50,12));
   View.OnClickListener click=v->preview();play.setOnClickListener(click);icon.setOnClickListener(click);
   LinearLayout custom=column();custom.setPadding(dp(17),dp(15),dp(17),dp(15));custom.setBackground(shape(surface,22,line));add(page,custom,14);
-  custom.addView(text("Custom dialog text",16,ink,true));
-  add(custom,text("Optional message below the uninstall question. Leave empty for the original dialog.",13,muted,false),5);
-  EditText message=new EditText(this);message.setTextColor(ink);message.setHintTextColor(muted);message.setTextSize(15);message.setSingleLine(true);message.setHint("Your message");message.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(120)});message.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);add(custom,message,8);
-  TextView save=text("Save message",14,accentInk,true);save.setGravity(Gravity.CENTER);save.setBackground(ripple(accent,14,0));custom.addView(save,params(44,7));
+  custom.addView(text("Custom uninstall title",16,ink,true));
+  add(custom,text("Replaces the uninstall question. Applies to the next dialog without restarting.",13,muted,false),5);
+  EditText message=new EditText(this);message.setTextColor(ink);message.setHintTextColor(muted);message.setTextSize(15);message.setSingleLine(true);message.setHint("Uninstall this app?");message.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(120)});message.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);add(custom,message,8);
+  TextView save=text("Apply",14,accentInk,true);save.setGravity(Gravity.CENTER);save.setBackground(ripple(accent,14,0));custom.addView(save,params(44,7));
+  TextView titlePreview=text("Uninstall this app?",18,ink,true);titlePreview.setPadding(dp(12),dp(13),dp(12),dp(13));titlePreview.setBackground(shape(bg,14,line));add(custom,titlePreview,8);
+  message.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){} public void onTextChanged(CharSequence s,int start,int before,int count){String value=DialogMessage.clean(s.toString());titlePreview.setText(value.isEmpty()?"Uninstall this app?":value);}public void afterTextChanged(android.text.Editable e){}});
   try{
    android.content.SharedPreferences prefs=getSharedPreferences("deletefx",MODE_WORLD_READABLE);
-   message.setText(DialogMessage.clean(prefs.getString("dialog_message","")));
+   message.setText(DialogMessage.clean(prefs.getString("dialog_title","")));
    save.setOnClickListener(v->{String cleaned=DialogMessage.clean(message.getText().toString());message.setText(cleaned);
-    if(prefs.edit().putString("dialog_message",cleaned).commit()){Toast.makeText(this,cleaned.isEmpty()?"Default dialog restored":"Message saved",Toast.LENGTH_SHORT).show();
+    if(prefs.edit().putString("dialog_title",cleaned).commit()){Toast.makeText(this,cleaned.isEmpty()?"Default dialog restored":"Title applied",Toast.LENGTH_SHORT).show();
      android.view.inputmethod.InputMethodManager imm=getSystemService(android.view.inputmethod.InputMethodManager.class);if(imm!=null)imm.hideSoftInputFromWindow(message.getWindowToken(),0);message.clearFocus();}
-    else Toast.makeText(this,"Could not save message",Toast.LENGTH_SHORT).show();});
+    else Toast.makeText(this,"Could not save title",Toast.LENGTH_SHORT).show();});
   }catch(SecurityException e){message.setEnabled(false);save.setEnabled(false);save.setAlpha(.5f);add(custom,text("Activate the module in LSPosed and restart to enable this option.",12,muted,false),8);}
   LinearLayout guide=column();guide.setPadding(dp(17),dp(15),dp(17),dp(15));guide.setBackground(shape(surface,22,line));add(page,guide,10);
   guide.addView(text("Launcher setup",15,ink,true));add(guide,text("Enable in LSPosed  •  One UI Home only  •  Restart",13,muted,false),6);
-  TextView footer=text("Made by S23_Hype  ·  v0.9.5 RC",12,muted,false);footer.setGravity(Gravity.CENTER);add(page,footer,24);
+  TextView footer=text("Made by S23_Hype  ·  v0.9.6 RC",12,muted,false);footer.setGravity(Gravity.CENTER);add(page,footer,24);
   setContentView(scroll);scroll.requestApplyInsets();
  }
  private void preview(){
