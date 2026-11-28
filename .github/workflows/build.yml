@@ -19,21 +19,20 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - run: |
-          javac -d /tmp/deletefx app/src/main/java/dev/s23hype/deletefx/ParticleMath.java tests/ParticleMathTest.java app/src/main/java/dev/s23hype/deletefx/RemovalGate.java tests/RemovalGateTest.java app/src/main/java/dev/s23hype/deletefx/DialogMessage.java tests/DialogMessageTest.java
+          javac -d /tmp/deletefx app/src/main/java/dev/s23hype/deletefx/ParticleMath.java tests/ParticleMathTest.java app/src/main/java/dev/s23hype/deletefx/RemovalGate.java tests/RemovalGateTest.java
           java -cp /tmp/deletefx dev.s23hype.deletefx.ParticleMathTest
           java -cp /tmp/deletefx dev.s23hype.deletefx.RemovalGateTest
-          java -cp /tmp/deletefx dev.s23hype.deletefx.DialogMessageTest
       - run: gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: AppDeleteFX-0.9.10-rc1
+          name: AppDeleteFX-1.0-rc1
           path: app/build/outputs/apk/debug/app-debug.apk
       - name: Publish release candidate
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release-0.9.10-rc1]')
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release-1.0-rc1]')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk AppDeleteFX-0.9.10-rc1.apk
-          if ! gh release view v0.9.10-rc1 >/dev/null 2>&1; then
-            gh release create v0.9.10-rc1 AppDeleteFX-0.9.10-rc1.apk --target "$GITHUB_SHA" --title "App Delete FX 0.9.10 RC1" --prerelease --notes "Release candidate for One UI Home. Icon-colored bubble animations, duplicate-trigger protection, multi-select support and live custom uninstall question. Build and JVM tests passed; device compatibility and dialog layout are not fully verified. Debug-signed APK: upgrades from earlier builds may require uninstalling the old module if signatures differ. Activate only One UI Home in LSPosed and restart. Samsung uninstall confirmation is preserved."
+          cp app/build/outputs/apk/debug/app-debug.apk AppDeleteFX-1.0-rc1.apk
+          if ! gh release view v1.0-rc1 >/dev/null 2>&1; then
+            gh release create v1.0-rc1 AppDeleteFX-1.0-rc1.apk --target "$GITHUB_SHA" --title "App Delete FX 1.0 RC1" --prerelease --notes "Release candidate for One UI Home. Icon-colored bubble animations, duplicate-trigger protection, multi-select support and Rose anime Telegram page. Build and JVM tests passed; device compatibility and dialog layout are not fully verified. Debug-signed APK: upgrades from earlier builds may require uninstalling the old module if signatures differ. Activate only One UI Home in LSPosed and restart. Samsung uninstall confirmation is preserved."
           fi

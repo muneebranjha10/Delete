@@ -62,3 +62,6 @@ Rose anime edition: original vector illustration of an adult woman in tailored f
 
 ## 0.9.10 RC1
 Recording confirms title saves in the module but stock question still appears. Add setUpViews and exact TextView attachment fallback for the DEX-verified body ID and localized uninstall-message resource, in addition to setBodyText. Read via launcher application context; provider checks actual Binder UID against launcher UID and rejects other packages. Logs installation and successful/failed title reads. No global string replacement or edits to app identity/buttons. No renderer, theme, uninstall or batch logic changes. Cause not established without device LSPosed logs; other installer windows remain unsupported. Initial restart after update required; future title edits read on dialog open.
+
+## 1.0 RC1
+Remove experimental custom uninstall title feature: no editor, no provider registered, no title hooks, no shared preference metadata. Native Rose anime artwork and refractive glass creator card, with clickable Telegram channel https://t.me/s23_hype. Retain stock uninstall question, default removal flow, existing particle engine, timing and batch/dedup logic. No new animation changes. Build candidate only; device verification required.
