@@ -17,10 +17,11 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - run: |
-          javac -d /tmp/deletefx app/src/main/java/dev/s23hype/deletefx/ParticleMath.java tests/ParticleMathTest.java
+          javac -d /tmp/deletefx app/src/main/java/dev/s23hype/deletefx/ParticleMath.java tests/ParticleMathTest.java app/src/main/java/dev/s23hype/deletefx/RemovalGate.java tests/RemovalGateTest.java
           java -cp /tmp/deletefx dev.s23hype.deletefx.ParticleMathTest
+          java -cp /tmp/deletefx dev.s23hype.deletefx.RemovalGateTest
       - run: gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: AppDeleteFX-0.9-alpha
+          name: AppDeleteFX-0.9.1-alpha
           path: app/build/outputs/apk/debug/app-debug.apk
