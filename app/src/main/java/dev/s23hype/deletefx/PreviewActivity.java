@@ -90,7 +90,7 @@ public final class PreviewActivity extends Activity {
   TextView channel=action("Join Telegram  ↗",false);add(credit,channel,48,12);
   channel.setOnClickListener(v->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://t.me/s23_hype")));}catch(android.content.ActivityNotFoundException e){Toast.makeText(this,"https://t.me/s23_hype",Toast.LENGTH_LONG).show();}});
   TextView guide=text("LSPosed  ·  One UI Home\nEnable and restart once after updating.",12,MUTED,false);guide.setGravity(Gravity.CENTER);add(page,guide,-2,20);
-  TextView version=text("App Delete FX  ·  0.9.9",11,MUTED,false);version.setGravity(Gravity.CENTER);add(page,version,-2,10);
+  TextView version=text("App Delete FX  ·  0.9.10",11,MUTED,false);version.setGravity(Gravity.CENTER);add(page,version,-2,10);
   setContentView(backdrop);page.requestFocus();scroll.requestApplyInsets();
   if(ValueAnimator.areAnimatorsEnabled()){editorCard.setAlpha(0f);editorCard.setTranslationY(dp(10));editorCard.animate().alpha(1f).translationY(0f).setDuration(350).start();}
   scroll.setOnScrollChangeListener((v,x,y,ox,oy)->{editorCard.invalidate();credit.invalidate();});
@@ -99,7 +99,7 @@ public final class PreviewActivity extends Activity {
   try{
    String value=reset?"":DialogMessage.clean(editor.getText().toString());
    if(!TitleStore.write(this,value)){status.setText("Could not save title.");return;}
-   editor.setText(value);status.setText(value.isEmpty()?"Default title saved.":"Title saved. Try an uninstall dialog.");
+   editor.setText(value);status.setText(value.isEmpty()?"Default title saved.":"Title saved. Open an uninstall dialog to check.");
    android.view.inputmethod.InputMethodManager imm=getSystemService(android.view.inputmethod.InputMethodManager.class);
    if(imm!=null)imm.hideSoftInputFromWindow(editor.getWindowToken(),0);editor.clearFocus();
   }catch(RuntimeException e){android.util.Log.e("AppDeleteFX","title save",e);status.setText("Could not save title.");}

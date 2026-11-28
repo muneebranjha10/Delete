@@ -13,8 +13,13 @@ public final class TitleProvider extends ContentProvider {
   Context c=getContext();if(c==null)throw new IllegalStateException("No context");
   int uid=Binder.getCallingUid();
   if(uid!=Process.myUid()){
-   String caller=getCallingPackage();
-   if(!"com.sec.android.app.launcher".equals(caller))throw new SecurityException("Launcher only");
+   // Binder UID remains authoritative even when a wrapped context omits calling package.
+   try{
+    int launcherUid=c.getPackageManager().getPackageUid("com.sec.android.app.launcher",0);
+    if(uid!=launcherUid)throw new SecurityException("Launcher only");
+    String caller=getCallingPackage();
+    if(caller!=null&&!"com.sec.android.app.launcher".equals(caller))throw new SecurityException("Launcher only");
+   }catch(android.content.pm.PackageManager.NameNotFoundException e){throw new SecurityException("Launcher unavailable",e);}
   }
   if(!"read_title".equals(method))throw new IllegalArgumentException("Unknown method");
   Bundle out=new Bundle();out.putString(TitleStore.KEY,TitleStore.read(c));return out;

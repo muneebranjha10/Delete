@@ -59,3 +59,6 @@ Native dark studio UI with animated orbit particles, shaded 3D-look orb, gradien
 
 ## 0.9.9 RC1
 Rose anime edition: original vector illustration of an adult woman in tailored fashion, fixed artwork, no orb or preview controls. Native glass cards sample the same background artwork with Android 13+ RuntimeShader edge refraction and subtle chromatic dispersion, with translucent fallback. Private title storage, live title hook, creator link and all launcher animations unchanged. No full system-wide glass claim; shader and layout require device verification.
+
+## 0.9.10 RC1
+Recording confirms title saves in the module but stock question still appears. Add setUpViews and exact TextView attachment fallback for the DEX-verified body ID and localized uninstall-message resource, in addition to setBodyText. Read via launcher application context; provider checks actual Binder UID against launcher UID and rejects other packages. Logs installation and successful/failed title reads. No global string replacement or edits to app identity/buttons. No renderer, theme, uninstall or batch logic changes. Cause not established without device LSPosed logs; other installer windows remain unsupported. Initial restart after update required; future title edits read on dialog open.
