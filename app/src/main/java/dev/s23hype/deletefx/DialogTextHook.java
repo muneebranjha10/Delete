@@ -13,9 +13,9 @@ final class DialogTextHook {
     if(p.hasThrowable())return;
     try{
      if(!XposedHelpers.getBooleanField(p.thisObject,"isUninstall"))return;
-     XSharedPreferences prefs=new XSharedPreferences("dev.s23hype.deletefx","deletefx");prefs.reload();
-     String message=DialogMessage.clean(prefs.getString("dialog_title",""));if(message.isEmpty())return;
-     View root=(View)p.args[0];View body=root.findViewById(bodyId);if(!(body instanceof TextView))return;
+     View root=(View)p.args[0];
+     android.os.Bundle result=root.getContext().getContentResolver().call(android.net.Uri.parse("content://dev.s23hype.deletefx.title"),"read_title",null,null);
+     String message=DialogMessage.clean(result==null?"":result.getString("dialog_title",""));if(message.isEmpty())return;View body=root.findViewById(bodyId);if(!(body instanceof TextView))return;
      TextView label=(TextView)body;CharSequence original=label.getText();if(original==null||original.length()==0)return;
      // The body text holds the uninstall question; setUpTitleView holds the app name.
      label.setText(message);

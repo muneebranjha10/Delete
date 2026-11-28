@@ -1,10 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-<queries><package android:name="com.android.settings"/></queries>
+<queries><package android:name="com.android.settings"/><package android:name="com.sec.android.app.launcher"/></queries>
 <application android:label="App Delete FX" android:icon="@drawable/ic_module" android:theme="@style/AppTheme" android:allowBackup="false">
 <meta-data android:name="xposedmodule" android:value="true"/>
 <meta-data android:name="xposeddescription" android:value="Reference-tuned icon disintegration for One UI Home"/>
 <meta-data android:name="xposedminversion" android:value="93"/>
 <meta-data android:name="xposedsharedprefs" android:value="true"/>
 <meta-data android:name="xposedscope" android:value="com.sec.android.app.launcher"/>
+<provider android:name=".TitleProvider" android:authorities="dev.s23hype.deletefx.title" android:exported="true" android:grantUriPermissions="false"/>
 <activity android:name=".PreviewActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
 </application></manifest>
