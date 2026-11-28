@@ -1,9 +1,7 @@
 package dev.s23hype.deletefx;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.animation.ValueAnimator;
-import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.ColorStateList;
 import android.graphics.*;
@@ -16,10 +14,6 @@ import android.widget.*;
 public final class PreviewActivity extends Activity {
  private boolean dark,running;
  private int bg,surface,ink,muted,line,accent,accentInk;
- private int selected=0;
- private final int[] palette={0xff8955e9,0xffe54f60,0xff24ac82};
- private final String[] names={"Violet","Coral","Mint"};
- private final TextView[] choices=new TextView[3];
  private FrameLayout stage;
  private ImageView icon;
  private TextView play;
@@ -60,28 +54,13 @@ public final class PreviewActivity extends Activity {
   View dots=new View(this){final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);@Override protected void onDraw(Canvas c){super.onDraw(c);p.setColor(dark?0x16ffffff:0x160d2340);for(int y=dp(12);y<getHeight();y+=dp(16))for(int x=dp(12);x<getWidth();x+=dp(16))c.drawCircle(x,y,dp(1)*.65f,p);}};stage.addView(dots,new FrameLayout.LayoutParams(-1,-1));
   icon=new ImageView(this);icon.setContentDescription("Preview icon");FrameLayout.LayoutParams ip=new FrameLayout.LayoutParams(dp(64),dp(64),Gravity.CENTER);stage.addView(icon,ip);icon.setElevation(0);
   TextView hint=text("Tap to pop",12,muted,false);hint.setGravity(Gravity.CENTER);FrameLayout.LayoutParams hp=new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM);hp.bottomMargin=dp(15);stage.addView(hint,hp);
-  LinearLayout colors=new LinearLayout(this);colors.setGravity(Gravity.CENTER);for(int j=0;j<3;j++){final int k=j;TextView v=text(names[j],13,ink,true);v.setGravity(Gravity.CENTER);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(44),1);if(j>0)lp.leftMargin=dp(7);colors.addView(v,lp);choices[j]=v;v.setOnClickListener(x->{if(!running){selected=k;updateChoice();}});}add(card,colors,12);
-  play=text("Play animation",15,accentInk,true);play.setGravity(Gravity.CENTER);play.setBackground(ripple(accent,17,0));play.setContentDescription("Play animation preview");card.addView(play,params(50,12));
-  updateChoice();View.OnClickListener click=v->preview();play.setOnClickListener(click);icon.setOnClickListener(click);
-  TextView settings=text("SETTINGS",12,muted,true);settings.setLetterSpacing(.10f);settings.setPadding(dp(6),0,0,0);add(page,settings,25);
-  LinearLayout options=column();options.setPadding(dp(17),dp(15),dp(17),dp(15));options.setBackground(shape(surface,22,line));add(page,options,9);
-  LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);
-  LinearLayout labels=column();row.addView(labels,new LinearLayout.LayoutParams(0,-2,1));labels.addView(text("One-tap uninstall",16,ink,true));add(labels,text("Skip extra confirmation when permitted",13,muted,false),4);
-  Switch fast=new Switch(this);fast.setContentDescription("One-tap uninstall");fast.setThumbTintList(new ColorStateList(new int[][]{new int[]{android.R.attr.state_checked},new int[]{}},new int[]{dark?0xffe9ddff:0xffffffff,dark?0xffd5d4e0:0xffffffff}));fast.setTrackTintList(new ColorStateList(new int[][]{new int[]{android.R.attr.state_checked},new int[]{}},new int[]{accent,dark?0xff4a4b5b:0xffb9b8c8}));row.addView(fast);add(options,row,0);
-  TextView notice=text("Removes the selected app and local data. System apps are excluded.",12,muted,false);add(options,notice,11);
-  try{
-   SharedPreferences prefs=getSharedPreferences("deletefx",MODE_WORLD_READABLE);
-   fast.setChecked(prefs.getBoolean("one_tap",false));
-   fast.setOnCheckedChangeListener((button,on)->{if(on){new AlertDialog.Builder(this).setTitle("Enable one-tap uninstall?").setMessage("Uninstall can remove the selected app and its local data without a second confirmation when Android permits.").setPositiveButton("Enable",(d,w)->{if(!prefs.edit().putBoolean("one_tap",true).commit())fast.setChecked(false);}).setNegativeButton("Cancel",(d,w)->fast.setChecked(false)).setOnCancelListener(d->fast.setChecked(false)).show();}else prefs.edit().putBoolean("one_tap",false).commit();});
-  }catch(SecurityException e){fast.setEnabled(false);notice.setText("Enable this module in LSPosed, restart, then reopen the app to use this setting.");}
+  icon.setImageDrawable(new SampleIcon(0xff8955e9,0));
+  play=text("Preview animation",15,accentInk,true);play.setGravity(Gravity.CENTER);play.setBackground(ripple(accent,17,0));card.addView(play,params(50,12));
+  View.OnClickListener click=v->preview();play.setOnClickListener(click);icon.setOnClickListener(click);
   LinearLayout guide=column();guide.setPadding(dp(17),dp(15),dp(17),dp(15));guide.setBackground(shape(surface,22,line));add(page,guide,10);
   guide.addView(text("Launcher setup",15,ink,true));add(guide,text("Enable in LSPosed  •  One UI Home only  •  Restart",13,muted,false),6);
-  TextView footer=text("S23_Hype  ·  v0.9.2",12,muted,false);footer.setGravity(Gravity.CENTER);add(page,footer,24);
+  TextView footer=text("Made by S23_Hype  ·  v0.9.3",12,muted,false);footer.setGravity(Gravity.CENTER);add(page,footer,24);
   setContentView(scroll);scroll.requestApplyInsets();
- }
- private void updateChoice(){
-  icon.setImageDrawable(new SampleIcon(palette[selected],selected));
-  for(int j=0;j<3;j++){boolean chosen=j==selected;choices[j].setTextColor(chosen?ink:muted);choices[j].setBackground(ripple(chosen?(dark?0xff302a44:0xfff0eafe):surface,14,chosen?palette[j]:line));choices[j].setSelected(chosen);}
  }
  private void preview(){
   if(running||!ValueAnimator.areAnimatorsEnabled())return;
@@ -92,11 +71,11 @@ public final class PreviewActivity extends Activity {
    if(ParticleEffect.play(stage,bmp,new RectF(icon.getLeft(),icon.getTop(),icon.getRight(),icon.getBottom()))){
     icon.setAlpha(0);stage.postDelayed(()->{if(!isDestroyed()){icon.setAlpha(1);resetButton();}},ParticleMath.DURATION_MS+80);
     // Renderer deduplication window is unchanged; allow replay once it expires.
-    stage.postDelayed(()->{if(!isDestroyed()){running=false;play.setEnabled(true);play.setAlpha(1);play.setText("Play animation");}},2250);
+    stage.postDelayed(()->{if(!isDestroyed()){running=false;play.setEnabled(true);play.setAlpha(1);play.setText("Preview animation");}},2250);
    }else{running=false;resetButton();}
   }catch(RuntimeException e){running=false;icon.setAlpha(1);resetButton();}finally{if(bmp!=null)bmp.recycle();}
  }
- private void resetButton(){play.setAlpha(running?.7f:1f);play.setEnabled(!running);play.setText(running?"Ready shortly":"Play animation");}
+ private void resetButton(){play.setAlpha(running?.7f:1f);play.setEnabled(!running);play.setText(running?"Ready shortly":"Preview animation");}
  private static final class SampleIcon extends Drawable {
   final int color,type;final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
   SampleIcon(int c,int t){color=c;type=t;}

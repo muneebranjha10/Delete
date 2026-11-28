@@ -59,25 +59,8 @@ final class UninstallBridge {
    protected void beforeHookedMethod(MethodHookParam p){b.explicitClick.set(true);b.clickedAt=SystemClock.uptimeMillis();b.selected=null;b.selectedUser=null;log("Uninstall.onClick");try{b.capture(p.thisObject);}catch(Throwable t){log("capture unavailable: "+t);}}
    protected void afterHookedMethod(MethodHookParam p){b.explicitClick.remove();b.selected=null;b.selectedUser=null;}
   });
-  // Only replace Samsung's final intent launch after its existing eligibility checks.
-  // Never grant privileges, use root, or bypass a required OS policy decision.
-  try{
-   Class<?> pkgUtils=Class.forName("com.honeyspace.ui.common.util.PackageUtils",false,cl);
-   Class<?> dexInfo=Class.forName("com.honeyspace.common.interfaces.CombinedDexInfo",false,cl);
-   XposedHelpers.findAndHookMethod(pkgUtils,"startUninstallActivity",Context.class,ComponentName.class,UserHandle.class,dexInfo,new XC_MethodHook(){
-    protected void beforeHookedMethod(MethodHookParam p){
-     if(!Boolean.TRUE.equals(b.explicitClick.get()))return;
-     try{if(b.direct((Context)p.args[0],(ComponentName)p.args[1],(UserHandle)p.args[2],false))p.setResult(true);}catch(Throwable t){log("direct uninstall fallback: "+t);}
-    }
-   });
-   XposedHelpers.findAndHookMethod(pkgUtils,"uninstallPackage",Context.class,String.class,new XC_MethodHook(){
-    protected void beforeHookedMethod(MethodHookParam p){
-     if(!Boolean.TRUE.equals(b.explicitClick.get()))return;
-     if(b.selected==null||!b.selected.getPackageName().equals(p.args[1]))return;
-     try{if(b.direct((Context)p.args[0],b.selected,b.selectedUser,true))p.setResult(true);}catch(Throwable t){log("direct uninstall fallback: "+t);}
-    }
-   });
-  }catch(Throwable t){log("direct path unavailable: "+t);}
+  // Keep Samsung's normal uninstall confirmation, even for upgrades from
+  // versions that previously exposed an optional one-tap preference.
   // Only the launcher-owned uninstall window; do not alter system installer windows.
   try{
    XposedHelpers.findAndHookMethod(option,"setLayoutParams",new XC_MethodHook(){
@@ -306,5 +289,5 @@ final class UninstallBridge {
   if(q.receiverContext!=null){try{q.receiverContext.unregisterReceiver(q.removalReceiver);}catch(RuntimeException ignored){}q.receiverContext=null;}
   if(!q.bitmap.isRecycled())q.bitmap.recycle();
  }
- private static void log(String msg){XposedBridge.log("AppDeleteFX 0.9.1: "+msg);}
+ private static void log(String msg){XposedBridge.log("AppDeleteFX 0.9.3: "+msg);}
 }

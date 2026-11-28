@@ -38,3 +38,6 @@ Fix duplicate custom bursts: captured uninstall transactions exclusively own cus
 
 ## 0.9.2 alpha
 UI-only redesign: adaptive light/dark palette, rounded cards, three sample icon colors, live preview using the existing renderer, compact settings and setup instructions. Existing one-tap preferences and confirmation retained. No changes to ParticleEffect, ParticleMath, UninstallBridge, LauncherHook or RemovalGate. Runtime layout and device rendering not yet verified.
+
+## 0.9.3 alpha
+Simplified app to one preview and launcher setup. Removed color selectors and uninstall preference UI. Preserve Samsung's standard uninstall confirmation as shown in the user's recording, including for upgrades where the former one-tap preference was enabled; optional direct uninstall hook is no longer registered. ParticleEffect, ParticleMath, LauncherHook and RemovalGate are unchanged. Light/dark support remains automatic. Device verification required.
