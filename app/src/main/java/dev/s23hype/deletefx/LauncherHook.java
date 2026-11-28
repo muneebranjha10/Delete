@@ -15,6 +15,7 @@ public final class LauncherHook implements IXposedHookLoadPackage {
  public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpp){
   if(!PKG.equals(lpp.packageName)||!PKG.equals(lpp.processName)||installed)return;
   XposedBridge.log("AppDeleteFX 0.9.4: launcher loaded "+lpp.processName);
+  try{DialogTextHook.install(lpp.classLoader);}catch(Throwable t){XposedBridge.log("AppDeleteFX: custom dialog unavailable: "+t);}
   try{batch=BatchRemoval.install(lpp.classLoader);}catch(Throwable t){XposedBridge.log("AppDeleteFX batch unavailable: "+t);}
   try{uninstall=UninstallBridge.install(lpp.classLoader);}catch(Throwable t){XposedBridge.log("AppDeleteFX uninstall hook unavailable: "+t);}
   try{
